@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visor de Imágenes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<!-- Íconos SVG lineales (se reutilizan con <use href="#i-...">) -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-abrir" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/></symbol>
+  <symbol id="i-capa-b" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-reiniciar" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/></symbol>
+  <symbol id="i-rgb" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/></symbol>
+  <symbol id="i-cmy" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-negativo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7h4M12 11h5M12 15h4"/></symbol>
+  <symbol id="i-grises" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18"/></symbol>
+  <symbol id="i-brillo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-canal" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-contraste" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></symbol>
+  <symbol id="i-binarizar" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18"/><path d="M5 5l5 5M14 14l5 5"/></symbol>
+  <symbol id="i-fusion" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol>
+  <symbol id="i-ecualizador" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M4 14h4M10 8h4M16 16h4"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-rotar" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-histograma" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-ajustar" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-imagen-vacia" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-rot-izq" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-rot-der" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ================= BARRA SUPERIOR ================= -->
+  <header class="barra">
+    <div class="marca">
+      <svg class="icono icono-logo"><use href="#i-logo"/></svg>
+      <span class="marca-nombre">Visor de Imágenes</span>
+    </div>
+
+    <span class="nombre-archivo mono" id="nombre-archivo" title="Archivo cargado">Sin imagen</span>
+
+    <div class="barra-acciones">
+      <button class="btn btn-secundario" type="button" data-abrir="a">
+        <svg class="icono"><use href="#i-abrir"/></svg>
+        <span>Abrir imagen</span>
+      </button>
+      <input class="input-archivo" type="file" id="input-imagen-a" accept=".jpg,.jpeg,image/jpeg" tabindex="-1">
+
+      <button class="btn btn-secundario" type="button" data-abrir="b" id="btn-imagen-b" title="Primero abre la imagen principal" disabled>
+        <svg class="icono"><use href="#i-capa-b"/></svg>
+        <span>Cargar imagen B</span>
+        <span class="punto-estado" id="punto-b" hidden></span>
+      </button>
+      <input class="input-archivo" type="file" id="input-imagen-b" accept=".jpg,.jpeg,image/jpeg" tabindex="-1">
+
+      <div class="separador" aria-hidden="true"></div>
+
+      <button class="btn btn-icono" id="btn-deshacer" type="button" aria-label="Deshacer" title="Deshacer" disabled>
+        <svg class="icono"><use href="#i-deshacer"/></svg>
+      </button>
+      <button class="btn btn-icono" id="btn-reiniciar" type="button" aria-label="Reiniciar" title="Reiniciar: volver a la imagen original" disabled>
+        <svg class="icono"><use href="#i-reiniciar"/></svg>
+      </button>
+
+      <button class="btn btn-acento" id="btn-descargar" type="button" disabled>
+        <svg class="icono"><use href="#i-descargar"/></svg>
+        <span>Descargar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MENÚ DE HERRAMIENTAS ================= -->
+  <nav class="menu" aria-label="Herramientas">
+    <div class="grupo">
+      <h2 class="grupo-titulo">Color</h2>
+      <button class="herramienta" type="button" data-herramienta="rgb" disabled><svg class="icono"><use href="#i-rgb"/></svg><span>RGB</span></button>
+      <button class="herramienta" type="button" data-herramienta="cmy" disabled><svg class="icono"><use href="#i-cmy"/></svg><span>CMY</span></button>
+      <button class="herramienta" type="button" data-herramienta="negativo" disabled><svg class="icono"><use href="#i-negativo"/></svg><span>Negativo</span></button>
+      <button class="herramienta" type="button" data-herramienta="grises" disabled><svg class="icono"><use href="#i-grises"/></svg><span>Escala de grises</span></button>
+    </div>
+    <div class="grupo">
+      <h2 class="grupo-titulo">Ajustes</h2>
+      <button class="herramienta" type="button" data-herramienta="brillo" disabled><svg class="icono"><use href="#i-brillo"/></svg><span>Brillo</span></button>
+      <button class="herramienta" type="button" data-herramienta="canal_brillo" disabled><svg class="icono"><use href="#i-canal"/></svg><span>Canal + brillo</span></button>
+      <button class="herramienta" type="button" data-herramienta="contraste" disabled><svg class="icono"><use href="#i-contraste"/></svg><span>Contraste</span></button>
+      <button class="herramienta" type="button" data-herramienta="binarizar" disabled><svg class="icono"><use href="#i-binarizar"/></svg><span>Binarizar</span></button>
+    </div>
+    <div class="grupo">
+      <h2 class="grupo-titulo">Fusión</h2>
+      <button class="herramienta" type="button" data-herramienta="fusion" disabled><svg class="icono"><use href="#i-fusion"/></svg><span>Fusión de 2 imágenes</span></button>
+      <button class="herramienta" type="button" data-herramienta="fusion_ecualizada" disabled><svg class="icono"><use href="#i-ecualizador"/></svg><span>Fusión con ecualizador</span></button>
+    </div>
+    <div class="grupo">
+      <h2 class="grupo-titulo">Transformar</h2>
+      <button class="herramienta" type="button" data-herramienta="zoom" disabled><svg class="icono"><use href="#i-zoom"/></svg><span>Zoom</span></button>
+      <button class="herramienta" type="button" data-herramienta="rotar" disabled><svg class="icono"><use href="#i-rotar"/></svg><span>Rotar</span></button>
+    </div>
+    <div class="grupo">
+      <h2 class="grupo-titulo">Análisis</h2>
+      <button class="herramienta" type="button" data-herramienta="histograma" disabled><svg class="icono"><use href="#i-histograma"/></svg><span>Histograma</span></button>
+    </div>
+  </nav>
+
+  <!-- ================= VISOR CENTRAL ================= -->
+  <main class="visor">
+    <div class="visor-barra">
+      <div class="segmentado" role="group" aria-label="Vista">
+        <button class="segmento activo" type="button" data-vista="resultado" aria-pressed="true">Resultado</button>
+        <button class="segmento" type="button" data-vista="original" aria-pressed="false">Original</button>
+        <button class="segmento" type="button" data-vista="comparar" aria-pressed="false">Antes | Después</button>
+      </div>
+      <div class="zoom-vista" role="group" aria-label="Zoom de la vista">
+        <button class="btn btn-icono btn-chico" type="button" id="btn-alejar" aria-label="Alejar" title="Alejar"><svg class="icono"><use href="#i-menos"/></svg></button>
+        <span class="zoom-valor mono" id="zoom-valor">100%</span>
+        <button class="btn btn-icono btn-chico" type="button" id="btn-acercar" aria-label="Acercar" title="Acercar"><svg class="icono"><use href="#i-mas"/></svg></button>
+        <button class="btn btn-secundario btn-chico" type="button" id="btn-ajustar" title="Ajustar al visor"><svg class="icono"><use href="#i-ajustar"/></svg><span>Ajustar</span></button>
+      </div>
+    </div>
+
+    <div class="lienzo" id="lienzo">
+      <!-- Estado vacío -->
+      <div class="vacio" id="estado-vacio">
+        <svg class="icono icono-grande"><use href="#i-imagen-vacia"/></svg>
+        <p>Abre una imagen JPG para empezar</p>
+        <button class="btn btn-acento" type="button" data-abrir="a">
+          <svg class="icono"><use href="#i-abrir"/></svg>
+          <span>Abrir imagen</span>
+        </button>
+      </div>
+
+      <!-- Imagen (oculta hasta cargar) -->
+      <div class="escenario" id="escenario" hidden>
+        <div class="marco-imagen" id="marco-imagen">
+          <img id="img-principal" alt="Imagen procesada">
+          <img id="img-comparar" class="img-comparar" alt="Imagen original para comparar" hidden>
+          <div class="divisor" id="divisor" role="slider" aria-label="Divisor antes y después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0" hidden>
+            <span class="divisor-manija"></span>
+          </div>
+          <div class="recuadro-zoom" id="recuadro-zoom" hidden></div>
+        </div>
+      </div>
+
+      <div class="procesando" id="procesando" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Procesando…</span>
+      </div>
+    </div>
+
+    <footer class="estado-barra mono" aria-live="off">
+      <span id="estado-tamano">— × — px</span>
+      <span id="estado-cursor">x: — y: —</span>
+      <span id="estado-rgb">RGB(—, —, —)</span>
+    </footer>
+  </main>
+
+  <!-- ================= COLUMNA DERECHA ================= -->
+  <aside class="lateral">
+
+    <!-- Parámetros -->
+    <section class="tarjeta" aria-labelledby="titulo-parametros">
+      <h2 class="tarjeta-titulo" id="titulo-parametros">Parámetros</h2>
+
+      <div class="panel" data-panel="ninguno">
+        <p class="ayuda">Abre una imagen y elige una herramienta del menú.</p>
+      </div>
+
+      <!-- RGB -->
+      <div class="panel" data-panel="rgb" hidden>
+        <p class="ayuda">Aísla un canal; los otros dos quedan en 0.</p>
+        <div class="grupo-botones" role="group" aria-label="Canal RGB">
+          <button class="btn-canal" type="button" data-capa="0" style="--canal: var(--canal-r)" aria-pressed="false">R</button>
+          <button class="btn-canal" type="button" data-capa="1" style="--canal: var(--canal-g)" aria-pressed="false">G</button>
+          <button class="btn-canal" type="button" data-capa="2" style="--canal: var(--canal-b)" aria-pressed="false">B</button>
+        </div>
+      </div>
+
+      <!-- CMY -->
+      <div class="panel" data-panel="cmy" hidden>
+        <p class="ayuda">Aísla un canal; los otros dos quedan en 1.</p>
+        <div class="grupo-botones" role="group" aria-label="Canal CMY">
+          <button class="btn-canal" type="button" data-capa="0" style="--canal: var(--canal-c)" aria-pressed="false">C</button>
+          <button class="btn-canal" type="button" data-capa="1" style="--canal: var(--canal-m)" aria-pressed="false">M</button>
+          <button class="btn-canal" type="button" data-capa="2" style="--canal: var(--canal-y)" aria-pressed="false">Y</button>
+        </div>
+      </div>
+
+      <!-- Negativo -->
+      <div class="panel" data-panel="negativo" hidden>
+        <p class="formula mono">salida = 1 − img</p>
+        <button class="btn btn-secundario btn-ancho" type="button" id="btn-invertir">
+          <svg class="icono"><use href="#i-negativo"/></svg><span>Invertir colores</span>
+        </button>
+      </div>
+
+      <!-- Escala de grises -->
+      <div class="panel" data-panel="grises" hidden>
+        <fieldset class="radios">
+          <legend class="sr-only">Técnica</legend>
+          <label class="radio">
+            <input type="radio" name="tecnica-gris" value="gris_promedio">
+            <span class="radio-texto">Promedio<span class="formula mono">(R + G + B) / 3</span></span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="tecnica-gris" value="gris_luminosidad">
+            <span class="radio-texto">Luminosidad<span class="formula mono">0.299·R + 0.587·G + 0.114·B</span></span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="tecnica-gris" value="gris_midgray">
+            <span class="radio-texto">Midgray<span class="formula mono">(máx(R,G,B) + mín(R,G,B)) / 2</span></span>
+          </label>
+        </fieldset>
+      </div>
+
+      <!-- Brillo -->
+      <div class="panel" data-panel="brillo" hidden>
+        <div class="control">
+          <div class="control-cabecera">
+            <label for="brillo-rango">Brillo</label>
+            <input class="numero mono" type="number" id="brillo-numero" min="-1" max="1" step="0.01" value="0" aria-label="Brillo (valor)">
+          </div>
+          <input class="rango" type="range" id="brillo-rango" min="-1" max="1" step="0.01" value="0">
+          <div class="rango-limites mono"><span>−1.00</span><span>+1.00</span></div>
+        </div>
+        <p class="formula mono">salida = img + brillo</p>
+      </div>
+
+      <!-- Canal + brillo -->
+      <div class="panel" data-panel="canal_brillo" hidden>
+        <div class="grupo-botones" role="group" aria-label="Canal">
+          <button class="btn-canal" type="button" data-canal="0" style="--canal: var(--canal-r)" aria-pressed="true">R</button>
+          <button class="btn-canal" type="button" data-canal="1" style="--canal: var(--canal-g)" aria-pressed="false">G</button>
+          <button class="btn-canal" type="button" data-canal="2" style="--canal: var(--canal-b)" aria-pressed="false">B</button>
+        </div>
+        <div class="control">
+          <div class="control-cabecera">
+            <label for="canal-rango">Factor</label>
+            <input class="numero mono" type="number" id="canal-numero" min="-1" max="1" step="0.01" value="0" aria-label="Factor (valor)">
+          </div>
+          <input class="rango" type="range" id="canal-rango" min="-1" max="1" step="0.01" value="0">
+          <div class="rango-limites mono"><span>−1.00</span><span>+1.00</span></div>
+        </div>
+      </div>
+
+      <!-- Contraste -->
+      <div class="panel" data-panel="contraste" hidden>
+        <div class="segmentado segmentado-ancho" role="group" aria-label="Zona">
+          <button class="segmento activo" type="button" data-tipo="1" aria-pressed="true">Zonas oscuras</button>
+          <button class="segmento" type="button" data-tipo="2" aria-pressed="false">Zonas claras</button>
+        </div>
+        <div class="control">
+          <div class="control-cabecera">
+            <label for="contraste-rango">Intensidad</label>
+            <input class="numero mono" type="number" id="contraste-numero" min="0.1" max="3" step="0.05" value="1" aria-label="Intensidad (valor)">
+          </div>
+          <input class="rango" type="range" id="contraste-rango" min="0.1" max="3" step="0.05" value="1">
+          <div class="rango-limites mono"><span>0.10</span><span>3.00</span></div>
+        </div>
+        <p class="formula mono" id="contraste-formula">c · log10(1 + img)</p>
+      </div>
+
+      <!-- Binarizar -->
+      <div class="panel" data-panel="binarizar" hidden>
+        <div class="control">
+          <div class="control-cabecera">
+            <label for="umbral-rango">Umbral</label>
+            <input class="numero mono" type="number" id="umbral-numero" min="0" max="1" step="0.01" value="0.5" aria-label="Umbral (valor)">
+          </div>
+          <input class="rango" type="range" id="umbral-rango" min="0" max="1" step="0.01" value="0.5">
+          <div class="rango-limites mono"><span>0.00</span><span>1.00</span></div>
+        </div>
+        <label class="casilla">
+          <input type="checkbox" id="binarizar-invertir">
+          <span>Invertir</span>
+        </label>
+      </div>
+
+      <!-- Fusión de 2 imágenes -->
+      <div class="panel" data-panel="fusion" hidden>
+        <div class="miniaturas">
+          <figure class="miniatura"><img class="miniatura-a" alt="Imagen A"><figcaption>A</figcaption></figure>
+          <span class="miniaturas-signo mono" aria-hidden="true">+</span>
+          <figure class="miniatura"><img class="miniatura-b" alt="Imagen B"><figcaption>B</figcaption></figure>
+        </div>
+        <p class="formula mono">salida = A + B</p>
+        <button class="btn btn-secundario btn-ancho" type="button" id="btn-fusionar">
+          <svg class="icono"><use href="#i-fusion"/></svg><span>Fusionar</span>
+        </button>
+      </div>
+
+      <!-- Fusión con ecualizador -->
+      <div class="panel" data-panel="fusion_ecualizada" hidden>
+        <div class="miniaturas">
+          <figure class="miniatura"><img class="miniatura-a" alt="Imagen A"><figcaption>A</figcaption></figure>
+          <span class="miniaturas-signo mono" aria-hidden="true">+</span>
+          <figure class="miniatura"><img class="miniatura-b" alt="Imagen B"><figcaption>B</figcaption></figure>
+        </div>
+        <div class="control">
+          <div class="control-cabecera">
+            <label for="factor-rango">Peso de A</label>
+            <input class="numero mono" type="number" id="factor-numero" min="0" max="1" step="0.01" value="0.5" aria-label="Peso de A (valor)">
+          </div>
+          <input class="rango" type="range" id="factor-rango" min="0" max="1" step="0.01" value="0.5">
+          <div class="rango-limites mono"><span>B</span><span>A</span></div>
+        </div>
+        <div class="grupo-botones" role="group" aria-label="Preajustes">
+          <button class="btn btn-secundario" type="button" data-preajuste="0.25">25</button>
+          <button class="btn btn-secundario" type="button" data-preajuste="0.5">50</button>
+          <button class="btn btn-secundario" type="button" data-preajuste="0.75">75</button>
+        </div>
+        <p class="formula mono">salida = f·A + (1 − f)·B</p>
+      </div>
+
+      <!-- Zoom -->
+      <div class="panel" data-panel="zoom" hidden>
+        <div class="control">
+          <div class="control-cabecera">
+            <label for="zoom-area-rango">Tamaño del área</label>
+            <input class="numero mono" type="number" id="zoom-area-numero" min="10" max="1080" step="1" value="500" aria-label="Tamaño del área en píxeles">
+          </div>
+          <input class="rango" type="range" id="zoom-area-rango" min="10" max="1080" step="1" value="500">
+          <div class="rango-limites mono"><span>10 px</span><span id="zoom-area-max">1080 px</span></div>
+        </div>
+        <span class="etiqueta">Factor</span>
+        <div class="grupo-botones grupo-5" role="group" aria-label="Factor de ampliación">
+          <button class="btn btn-secundario" type="button" data-factor="1" aria-pressed="false">×1</button>
+          <button class="btn btn-secundario activo" type="button" data-factor="2" aria-pressed="true">×2</button>
+          <button class="btn btn-secundario" type="button" data-factor="3" aria-pressed="false">×3</button>
+          <button class="btn btn-secundario" type="button" data-factor="4" aria-pressed="false">×4</button>
+          <button class="btn btn-secundario" type="button" data-factor="5" aria-pressed="false">×5</button>
+        </div>
+        <p class="ayuda">El recuadro azul sobre la imagen marca el área central que se amplía.</p>
+      </div>
+
+      <!-- Rotar -->
+      <div class="panel" data-panel="rotar" hidden>
+        <div class="grupo-botones" role="group" aria-label="Atajos de rotación">
+          <button class="btn btn-secundario" type="button" data-angulo="90" title="90° antihorario"><svg class="icono"><use href="#i-rot-izq"/></svg><span>90°</span></button>
+          <button class="btn btn-secundario" type="button" data-angulo="270" title="90° horario"><svg class="icono"><use href="#i-rot-der"/></svg><span>90°</span></button>
+          <button class="btn btn-secundario" type="button" data-angulo="180" title="180°"><span>180°</span></button>
+        </div>
+        <div class="control">
+          <div class="control-cabecera">
+            <label for="angulo-rango">Ángulo (antihorario)</label>
+            <input class="numero mono" type="number" id="angulo-numero" min="0" max="360" step="1" value="0" aria-label="Ángulo en grados">
+          </div>
+          <input class="rango" type="range" id="angulo-rango" min="0" max="360" step="1" value="0">
+          <div class="rango-limites mono"><span>0°</span><span>360°</span></div>
+        </div>
+      </div>
+
+      <!-- Histograma (análisis) -->
+      <div class="panel" data-panel="histograma" hidden>
+        <p class="ayuda">Histograma de la imagen actual (canales R, G y B).</p>
+        <div class="histograma-grande">
+          <button class="histograma-boton" type="button" id="btn-ampliar-histograma-grande"
+                  aria-label="Ampliar histograma" title="Clic para ampliar">
+            <img id="img-histograma-grande" alt="Histograma grande de la imagen actual">
+            <span class="histograma-lupa" aria-hidden="true"><svg class="icono"><use href="#i-zoom"/></svg></span>
+          </button>
+        </div>
+        <p class="ayuda">Haz clic en el gráfico para verlo ampliado.</p>
+      </div>
+
+      <div class="acciones" id="acciones">
+        <button class="btn btn-secundario" type="button" id="btn-restablecer" disabled>Restablecer</button>
+        <button class="btn btn-acento" type="button" id="btn-aplicar" disabled>Aplicar</button>
+      </div>
+    </section>
+
+    <!-- Histograma -->
+    <section class="tarjeta" aria-labelledby="titulo-histograma">
+      <h2 class="tarjeta-titulo" id="titulo-histograma">
+        Histograma <span class="tarjeta-subtitulo" id="histograma-origen"></span>
+      </h2>
+      <div class="histograma" id="histograma">
+        <button class="histograma-boton" type="button" id="btn-ampliar-histograma"
+                aria-label="Ampliar histograma" title="Clic para ampliar" hidden>
+          <img id="img-histograma" alt="Histograma de la vista activa">
+          <span class="histograma-lupa" aria-hidden="true"><svg class="icono"><use href="#i-zoom"/></svg></span>
+        </button>
+        <p class="ayuda" id="histograma-vacio">Sin imagen.</p>
+        <div class="actualizando" id="histograma-actualizando" hidden>
+          <span class="spinner" aria-hidden="true"></span><span>Actualizando…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Historial -->
+    <section class="tarjeta" aria-labelledby="titulo-historial">
+      <h2 class="tarjeta-titulo" id="titulo-historial">Historial</h2>
+      <ol class="historial mono" id="lista-historial"></ol>
+      <p class="ayuda" id="historial-vacio">Todavía no hay operaciones aplicadas.</p>
+    </section>
+  </aside>
+</div>
+
+<!-- Ventana para ver el histograma ampliado -->
+<dialog class="modal" id="modal-histograma" aria-labelledby="modal-histograma-titulo">
+  <div class="modal-contenido">
+    <div class="modal-cabecera">
+      <h2 class="modal-titulo" id="modal-histograma-titulo">
+        Histograma <span class="tarjeta-subtitulo" id="modal-histograma-origen"></span>
+      </h2>
+      <button class="btn btn-icono" type="button" id="btn-cerrar-modal" aria-label="Cerrar" title="Cerrar (Esc)">
+        <svg class="icono"><use href="#i-cerrar"/></svg>
+      </button>
+    </div>
+    <img class="modal-imagen" id="img-histograma-modal" alt="Histograma ampliado">
+  </div>
+</dialog>
+
+<!-- Avisos (toasts) -->
+<div class="avisos" id="avisos" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
